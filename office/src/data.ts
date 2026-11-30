@@ -10,6 +10,10 @@ export type Agent = {
   x: number;
   y: number;
   mine?: boolean;
+  url?: string;
+  issueKey?: string;
+  unit?: string;
+  openCount?: number;
 };
 
 export type Decision = {
@@ -19,6 +23,8 @@ export type Decision = {
   owner: string;
   elapsed: string;
   jira?: string;
+  url?: string;
+  status?: string;
 };
 
 export type Project = {
@@ -29,6 +35,7 @@ export type Project = {
   total: number;
   status: "active" | "done" | "blocked";
   blurb: string;
+  open?: number;
 };
 
 export type Floor = {
@@ -37,6 +44,7 @@ export type Floor = {
   project: string;
   count: number;
   activity: number;
+  unit?: string;
 };
 
 export type ZoneLabel = {
@@ -53,6 +61,7 @@ export type LogItem = {
   time: string;
   actor: string;
   message: string;
+  url?: string;
 };
 
 /** Confluence 솔루션사업부 홈(f8VEbXTJyotv) + SOL 보드 기준 샘플 */

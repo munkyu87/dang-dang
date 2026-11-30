@@ -813,6 +813,27 @@ button {
   font-size: 0.8rem;
 }
 
+.decision-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.decision-actions button {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.decision-actions button.primary {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;

@@ -6,6 +6,7 @@ type Props = {
   projects: Project[];
   logs: LogItem[];
   onDecision: (item: Decision) => void;
+  onOpenJira: (item: Decision) => void;
 };
 
 export function Sidebar({
@@ -14,6 +15,7 @@ export function Sidebar({
   projects,
   logs,
   onDecision,
+  onOpenJira,
 }: Props) {
   return (
     <aside className="sidebar">
@@ -26,13 +28,7 @@ export function Sidebar({
           <p className="empty-note">대기 중인 결정이 없습니다.</p>
         ) : (
           decisions.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="decision-item"
-              onClick={() => onDecision(item)}
-              style={{ width: "100%", textAlign: "left" }}
-            >
+            <div key={item.id} className="decision-item">
               <h3>
                 {item.jira ? `${item.jira} · ` : ""}
                 {item.title}
@@ -42,7 +38,15 @@ export function Sidebar({
                 <span>{item.owner}</span>
                 <span>{item.elapsed}</span>
               </div>
-            </button>
+              <div className="decision-actions">
+                <button type="button" onClick={() => onOpenJira(item)}>
+                  Jira 열기
+                </button>
+                <button type="button" className="primary" onClick={() => onDecision(item)}>
+                  완료 처리
+                </button>
+              </div>
+            </div>
           ))
         )}
       </section>
@@ -53,13 +57,16 @@ export function Sidebar({
           <span className="badge">{projects.length}</span>
         </div>
         {projects.map((project) => {
-          const pct = Math.round((project.done / project.total) * 100);
+          const open = project.open ?? Math.max(0, project.total - project.done);
+          const pct = Math.round(
+            ((project.total - open) / Math.max(project.total, 1)) * 100,
+          );
           return (
             <div key={project.id} className="project-item">
               <h3>{project.label}</h3>
               <div className="meta">
                 <span>
-                  {project.done}/{project.total}
+                  미완료 {open} / 전체 {project.total}
                 </span>
                 <span>{project.status}</span>
               </div>

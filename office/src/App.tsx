@@ -1,4 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import {
+  ackDecision,
+  completeDecision,
+  fetchState,
+  syncJira,
+  type OfficeState,
+} from "./api";
 import { FloorBar } from "./components/FloorBar";
 import { OfficeMap } from "./components/OfficeMap";
 import { Sidebar } from "./components/Sidebar";
@@ -7,27 +14,44 @@ import {
   DECISIONS,
   FLOORS,
   INITIAL_LOGS,
-  LOG_POOL,
   PROJECTS,
   THEMES,
   VIEWS,
   ZONES,
   type Agent,
   type Decision,
-  type LogItem,
   type Project,
   type ThemeId,
   type ViewId,
 } from "./data";
 import "./styles.css";
 
-function nowTime() {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+function fallbackState(): OfficeState {
+  return {
+    source: "bootstrap",
+    syncedAt: new Date().toISOString(),
+    live: false,
+    jiraConfigured: false,
+    baseUrl: "https://jinsit.atlassian.net",
+    agents: AGENTS,
+    decisions: DECISIONS,
+    projects: PROJECTS,
+    floors: FLOORS,
+    zones: ZONES,
+    logs: INITIAL_LOGS,
+    counts: {
+      working: AGENTS.filter((a) => a.status === "working").length,
+      waiting: AGENTS.filter((a) => a.status === "waiting").length,
+      idle: AGENTS.filter((a) => a.status === "idle").length,
+      mine: AGENTS.filter((a) => a.mine).length,
+      decision: DECISIONS.length,
+      open: DECISIONS.length,
+    },
+  };
 }
 
 function moveAgent(agent: Agent): Agent {
-  const jitter = () => (Math.random() - 0.5) * 6;
+  const jitter = () => (Math.random() - 0.5) * 4;
   return {
     ...agent,
     x: Math.min(88, Math.max(16, agent.x + jitter())),
@@ -40,14 +64,36 @@ export default function App() {
   const [view, setView] = useState<ViewId>("office");
   const [zoom, setZoom] = useState(1);
   const [floor, setFloor] = useState(1);
-  const [agents, setAgents] = useState(AGENTS);
-  const [logs, setLogs] = useState<LogItem[]>(INITIAL_LOGS);
-  const [decisions, setDecisions] = useState(DECISIONS);
+  const [state, setState] = useState<OfficeState>(fallbackState);
+  const [agents, setAgents] = useState<Agent[]>(AGENTS);
   const [toast, setToast] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const applyState = (next: OfficeState) => {
+    setState(next);
+    setAgents(next.agents);
+  };
+
+  const refresh = async () => {
+    try {
+      const next = await fetchState();
+      applyState(next);
+    } catch (err) {
+      setToast(`상태 불러오기 실패 · ${String(err)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    void refresh();
+    const poll = window.setInterval(() => void refresh(), 20000);
+    return () => window.clearInterval(poll);
+  }, []);
 
   useEffect(() => {
     const moveTimer = window.setInterval(() => {
@@ -55,46 +101,29 @@ export default function App() {
         prev.map((a) => (a.status === "working" ? moveAgent(a) : a)),
       );
     }, 4200);
-
-    const logTimer = window.setInterval(() => {
-      const sample = LOG_POOL[Math.floor(Math.random() * LOG_POOL.length)];
-      setLogs((prev) =>
-        [
-          {
-            id: `l-${Date.now()}`,
-            time: nowTime(),
-            actor: sample.actor,
-            message: sample.message,
-          },
-          ...prev,
-        ].slice(0, 12),
-      );
-    }, 7000);
-
-    return () => {
-      window.clearInterval(moveTimer);
-      window.clearInterval(logTimer);
-    };
+    return () => window.clearInterval(moveTimer);
   }, []);
 
   useEffect(() => {
     if (!toast) return;
-    const t = window.setTimeout(() => setToast(""), 2200);
+    const t = window.setTimeout(() => setToast(""), 2600);
     return () => window.clearTimeout(t);
   }, [toast]);
 
   const counts = useMemo(() => {
-    const working = agents.filter((a) => a.status === "working").length;
-    const waiting = agents.filter((a) => a.status === "waiting").length;
-    const idle = agents.filter((a) => a.status === "idle").length;
-    const mine = agents.filter((a) => a.mine).length;
-    const decision = agents.filter((a) => a.status === "decision").length;
-    return { working, waiting, idle, mine, decision };
-  }, [agents]);
+    return {
+      working: agents.filter((a) => a.status === "working").length,
+      waiting: agents.filter((a) => a.status === "waiting").length,
+      idle: agents.filter((a) => a.status === "idle").length,
+      mine: agents.length,
+      decision: state.decisions.length,
+    };
+  }, [agents, state.decisions]);
 
   const showToast = (msg: string) => setToast(msg);
 
   const onAgentClick = (agent: Agent) => {
+    if (agent.url) window.open(agent.url, "_blank", "noopener,noreferrer");
     showToast(`${agent.name} · ${agent.task}`);
   };
 
@@ -115,21 +144,45 @@ export default function App() {
     );
   };
 
-  const onDecision = (item: Decision) => {
-    showToast(`${item.jira ?? item.id} 확인 완료로 표시`);
-    setDecisions((prev) => prev.filter((d) => d.id !== item.id));
-    setLogs((prev) => [
-      {
-        id: `l-dec-${Date.now()}`,
-        time: nowTime(),
-        actor: "나",
-        message: `${item.jira ?? item.title} 결정 완료`,
-      },
-      ...prev,
-    ]);
+  const onOpenJira = (item: Decision) => {
+    const url =
+      item.url || `${state.baseUrl}/browse/${item.jira || item.id}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  const activeFloor = FLOORS.find((f) => f.id === floor);
+  const onDecision = async (item: Decision) => {
+    const key = item.jira || item.id;
+    try {
+      const result = await completeDecision(key);
+      showToast(
+        result.mode === "jira-complete"
+          ? `${key} Jira 완료 처리`
+          : `${key} 확인 처리 (로컬)`,
+      );
+      await refresh();
+    } catch {
+      await ackDecision(key);
+      showToast(`${key} 확인 처리`);
+      await refresh();
+    }
+  };
+
+  const onSync = async () => {
+    try {
+      const next = await syncJira();
+      applyState(next);
+      showToast("Jira 실시간 동기화 완료");
+    } catch (err) {
+      showToast(String((err as Error).message || err));
+    }
+  };
+
+  const activeFloor = state.floors.find((f) => f.id === floor);
+  const sourceLabel = state.live
+    ? "Jira LIVE"
+    : state.source.includes("snapshot")
+      ? "스냅샷"
+      : state.source;
 
   return (
     <div className="app">
@@ -144,9 +197,12 @@ export default function App() {
 
         <div className="top-center">
           <p className="hint">
-            포스 · 건설단말기 · 경로당 · VAN 사업 구역입니다. 캐릭터는 SOL 이슈·
-            Confluence 업무 이벤트에 맞춰 움직이고, 방 이름은 실제 사업·프로젝트와
-            대응합니다. (샘플 데이터)
+            브라우저 링크로 열어 운영합니다. 포스 · VAN · 건설단말기 · 경로당
+            업무가 SOL 보드와 연결되어 표시됩니다.
+            {loading ? " · 불러오는 중…" : ` · ${sourceLabel}`}
+            {state.syncedAt
+              ? ` · 동기화 ${new Date(state.syncedAt).toLocaleTimeString("ko-KR")}`
+              : ""}
           </p>
           <div className="status-pills">
             <span className="pill working">
@@ -163,11 +219,11 @@ export default function App() {
             </span>
             <span className="pill mine">
               <i className="dot" />
-              나의 에이전트 <strong>{counts.mine}</strong>
+              사무실 인원 <strong>{counts.mine}</strong>
             </span>
             <span className="pill decision">
               <i className="dot" />
-              결정 필요 <strong>{counts.decision + decisions.length}</strong>
+              확인 필요 <strong>{counts.decision}</strong>
             </span>
           </div>
         </div>
@@ -186,6 +242,9 @@ export default function App() {
             ))}
           </div>
           <div className="view-row" aria-label="뷰">
+            <button type="button" onClick={() => void onSync()}>
+              {state.jiraConfigured ? "Jira 동기화" : "동기화 안내"}
+            </button>
             {VIEWS.map((v) => (
               <button
                 key={v.id}
@@ -232,8 +291,8 @@ export default function App() {
           {view === "office" ? (
             <OfficeMap
               agents={agents}
-              zones={ZONES}
-              projects={PROJECTS}
+              zones={state.zones}
+              projects={state.projects}
               zoom={zoom}
               onAgentClick={onAgentClick}
               onJoin={onJoin}
@@ -245,19 +304,19 @@ export default function App() {
                 {activeFloor ? ` · ${activeFloor.project}` : ""}
               </h2>
               {view === "list" &&
-                PROJECTS.map((p) => (
+                state.projects.map((p) => (
                   <div key={p.id} className="project-item">
                     <h3>{p.label}</h3>
                     <div className="meta">
                       <span>
-                        {p.done}/{p.total}
+                        미완료 {p.open ?? p.total - p.done} / 전체 {p.total}
                       </span>
                       <span>{p.blurb}</span>
                     </div>
                   </div>
                 ))}
               {view === "history" &&
-                logs.map((log) => (
+                state.logs.map((log) => (
                   <div key={log.id} className="log-item">
                     <time>{log.time}</time>
                     <div>
@@ -266,14 +325,24 @@ export default function App() {
                   </div>
                 ))}
               {view === "connections" && (
-                <p className="empty-note">
-                  Confluence 솔루션사업부 공간 · Jira SOL 보드 연동은 다음 단계에서
-                  연결합니다. 현재는 샘플 데이터로 동작합니다.
-                </p>
+                <div>
+                  <p className="empty-note">
+                    운영 방식: 이 화면 URL을 북마크하거나 팀에 공유해 사용합니다.
+                  </p>
+                  <p className="empty-note">
+                    Jira 연동: `JIRA_EMAIL`, `JIRA_API_TOKEN` 설정 후 「Jira
+                    동기화」를 누르면 LIVE로 갱신됩니다.
+                  </p>
+                  <p className="empty-note">
+                    현재 모드: {sourceLabel}
+                    {state.jiraConfigured ? " · 자격증명 있음" : " · 스냅샷/로컬"}
+                  </p>
+                </div>
               )}
               {view === "settings" && (
                 <p className="empty-note">
-                  테마·층·에이전트 배치를 저장하는 설정 화면 자리입니다.
+                  테마·층 배치는 브라우저에서 바로 바꾸면 됩니다. Jira 완료 처리는
+                  확인 필요 항목의 버튼으로 실행합니다.
                 </p>
               )}
             </div>
@@ -281,15 +350,16 @@ export default function App() {
         </section>
 
         <Sidebar
-          decisions={decisions}
+          decisions={state.decisions}
           agents={agents}
-          projects={PROJECTS}
-          logs={logs}
-          onDecision={onDecision}
+          projects={state.projects}
+          logs={state.logs}
+          onDecision={(item) => void onDecision(item)}
+          onOpenJira={onOpenJira}
         />
       </div>
 
-      <FloorBar floors={FLOORS} active={floor} onSelect={setFloor} />
+      <FloorBar floors={state.floors} active={floor} onSelect={setFloor} />
 
       <div className={`toast${toast ? " show" : ""}`} role="status">
         {toast}
