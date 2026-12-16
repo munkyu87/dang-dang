@@ -39,7 +39,7 @@ export function VerdictCard({
           {summary ? <p className="mt-2 leading-relaxed font-bold">{summary}</p> : null}
           <p className="mt-1 font-bold">{judgeName}</p>
         </div>
-        <JudgeArt persona={persona} className="h-24 w-24" />
+        <JudgeArt persona={persona} expression="verdict" className="h-24 w-24" />
       </div>
       {verdictType === "FAULT_RATIO" && fault ? (
         <div className="mt-6 grid grid-cols-2 gap-3">
