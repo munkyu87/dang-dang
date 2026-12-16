@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api-client";
+import { copyText } from "@/lib/copy-text";
 
 export function InviteClaim({ token }: { token: string }) {
   const router = useRouter();
@@ -35,6 +36,7 @@ export function InviteClaim({ token }: { token: string }) {
 export function InviteLinks({ caseId }: { caseId: string }) {
   const [bToken, setBToken] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const raw = sessionStorage.getItem(`dd-links-${caseId}`);
@@ -49,6 +51,7 @@ export function InviteLinks({ caseId }: { caseId: string }) {
 
   async function rotate() {
     setError("");
+    setCopied(false);
     try {
       const data = await api<{ token: string }>(`/api/cases/${caseId}/invite`, { method: "POST", body: "{}" });
       setBToken(data.token);
@@ -68,8 +71,20 @@ export function InviteLinks({ caseId }: { caseId: string }) {
         <p className="mt-3 font-bold">이 브라우저에 저장된 링크가 없습니다. 다시 만들 수 있습니다. 이전 링크는 멈춥니다.</p>
       )}
       <div className="mt-4 flex flex-wrap gap-3">
-        <Button type="button" variant="white" disabled={!bToken} onClick={() => navigator.clipboard.writeText(link)}>
-          복사
+        <Button
+          type="button"
+          variant="white"
+          disabled={!bToken}
+          onClick={() => {
+            void copyText(link)
+              .then(() => {
+                setCopied(true);
+                setError("");
+              })
+              .catch(() => setError("복사에 실패했습니다. 링크를 길게 눌러 선택해 주세요."));
+          }}
+        >
+          {copied ? "복사됨" : "복사"}
         </Button>
         <Button type="button" onClick={rotate}>
           링크 다시 만들기

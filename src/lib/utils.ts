@@ -30,6 +30,15 @@ export function formatKst(timestamp: number) {
   }).format(new Date(timestamp));
 }
 
+export function sideLabel(
+  party: "A" | "B",
+  role: "A" | "B",
+  names: { A: string | null; B: string | null },
+) {
+  if (names[party]) return names[party] as string;
+  return role === party ? "나" : "상대";
+}
+
 export function sourceLabel(mode: "DUAL" | "SOLO", sources?: { B: string }) {
   if (mode === "SOLO") return "단독 진술 · 상대 미확인";
   if (sources?.B === "DIRECT") return "양측 직접 진술";

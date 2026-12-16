@@ -9,3 +9,6 @@ data
 tsconfig.tsbuildinfo
 .DS_Store
 coverage
+*.tar
+aws/
+qa-screens/

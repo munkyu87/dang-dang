@@ -8,6 +8,7 @@ export type ClassifyInput = {
   statements: { A?: StatementSide; B?: StatementSide };
   answers: string[];
   alreadyAsked: boolean;
+  personaKey?: string;
 };
 export type JudgeInput = ClassifyInput & {
   title: string;
@@ -144,14 +145,38 @@ export function mockJudge(input: JudgeInput): AiResult<VerdictDraft> {
   const aWeight = 1 + selfBlame(a) + blameA(other);
   const bWeight = 1 + selfBlame(input.mode === "DUAL" ? b : "") + blameB(a);
   const faultA = Math.round((aWeight / (aWeight + bWeight)) * 100);
+  const voiced = voiceFor(input.personaKey, faultA, orderFor(input.category));
   return {
     data: {
       ...base,
       verdictType: "FAULT_RATIO",
-      fault: { A: faultA, B: 100 - faultA },
-      reason: "제공된 진술을 기준으로 행동과 연락, 사후 대응을 함께 봤습니다.",
-      order: orderFor(input.category),
+      fault: voiced.fault,
+      reason: voiced.reason,
+      order: voiced.order,
     },
     usage: USAGE,
   };
+}
+
+function voiceFor(persona: string, faultA: number, order: string) {
+  const leadA = faultA >= 50;
+  const sided = (heavy: number) => (leadA ? { A: heavy, B: 100 - heavy } : { A: 100 - heavy, B: heavy });
+  if (persona === "mediator") {
+    const fault = sided(70);
+    return { fault, reason: "마음도 알아봤지만, 더 서운하게 만든 쪽을 골랐습니다. 반반으로 넘기진 않습니다.", order: `서운한 마음은 알겠지만 이쪽이 더 잘못했어요. ${order}` };
+  }
+  if (persona === "direct") {
+    const fault = sided(100);
+    return { fault, reason: "애매하게 반반 갈라 줄 생각 없습니다. 잘못한 쪽이 전부입니다.", order: `변명하지 마세요. 이건 그쪽 잘못입니다. ${order}` };
+  }
+  if (persona === "humor") {
+    const fault = sided(75);
+    return { fault, reason: "웃기긴 한데 한 쪽이 더 한심합니다. 반반 농담은 안 통합니다.", order: `${order} 다음엔 미리 말해요. 이번엔 그쪽 승입니다.` };
+  }
+  if (persona === "satto") {
+    const fault = sided(80);
+    return { fault, reason: "신의 없는 말이 더 무겁소. 반씩 나누는 판결은 내리지 않겠소.", order: `네 이놈, 한 번 한 말은 지켜야 할 것이야. ${order}` };
+  }
+  const fault = sided(70);
+  return { fault, reason: "말해 놓은 약속과 실제 행동을 기준으로 봤습니다. 말을 바꾼 쪽의 책임이 더 큽니다.", order: `약속은 약속입니다. ${order}` };
 }

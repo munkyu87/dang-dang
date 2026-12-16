@@ -1,7 +1,7 @@
 import { VerdictActions } from "@/components/verdict-actions";
 import { VerdictCard } from "@/components/verdict-card";
 import { SAFETY_HELP } from "@/lib/constants";
-import { sourceLabel } from "@/lib/utils";
+import { sideLabel, sourceLabel } from "@/lib/utils";
 import { asView, loadOwnedCase } from "@/server/case-page";
 import { ClosedCase } from "@/components/closed-case";
 
@@ -23,7 +23,8 @@ export default async function VerdictPage({ params }: { params: Promise<{ id: st
       ) : (
         <VerdictCard
           caseNumber={view.caseNumber}
-          title={view.mode === "SOLO" ? view.title : view.verdict.title}
+          title={view.title}
+          summary={view.summary}
           sourceLabel={sourceLabel(view.mode, view.verdict.statementSources)}
           judgeName={view.judge.name}
           persona={view.judge.personaKey}
@@ -32,13 +33,15 @@ export default async function VerdictPage({ params }: { params: Promise<{ id: st
           reason={view.verdict.reason}
           order={view.verdict.order}
           limitations={view.verdict.limitations}
+          sideA={sideLabel("A", view.role, view.names)}
+          sideB={sideLabel("B", view.role, view.names)}
         />
       )}
       {view.verdict?.claims ? (
         <section className="press bg-white p-5">
           <h2 className="font-black">주장 요약</h2>
-          <p className="mt-2">A · {view.verdict.claims.A}</p>
-          <p className="mt-1">B · {view.verdict.claims.B}</p>
+          <p className="mt-2">{sideLabel("A", view.role, view.names)} · {view.verdict.claims.A}</p>
+          <p className="mt-1">{sideLabel("B", view.role, view.names)} · {view.verdict.claims.B}</p>
           <p className="mt-3 text-sm font-bold">원문이 아니라 요약입니다.</p>
         </section>
       ) : null}

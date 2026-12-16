@@ -49,6 +49,7 @@ export const statements = sqliteTable(
     trialNo: integer("trial_no").notNull(),
     body: text("body").notNull(),
     reportedOtherBody: text("reported_other_body"),
+    displayName: text("display_name"),
     submittedAt: integer("submitted_at").notNull(),
   },
   (table) => ({

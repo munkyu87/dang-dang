@@ -36,6 +36,8 @@ export type CaseView = {
   mine: { body: string; reportedOther: string | null } | null;
   mySubmitted: boolean;
   otherSubmitted: boolean | null;
+  names: { A: string | null; B: string | null };
+  followUp: { mine: "none" | "waiting" | "done"; other: "none" | "waiting" | "done" | null };
   question: { text: string; expiresAt: number } | null;
   verdict: PublicVerdict | null;
   consents: { mine: boolean; other: boolean | null; shareReady: boolean };
@@ -53,6 +55,7 @@ export type ShareView = {
   mode: Mode;
   category: string;
   title: string | null;
+  summary: string | null;
   sourceLabel: string;
   judgeName: string;
   judgePersona: string;

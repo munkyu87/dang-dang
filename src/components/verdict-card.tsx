@@ -3,6 +3,7 @@ import { JudgeArt, Stamp } from "@/components/judge-art";
 export function VerdictCard({
   caseNumber,
   title,
+  summary,
   sourceLabel,
   judgeName,
   persona,
@@ -11,9 +12,12 @@ export function VerdictCard({
   reason,
   order,
   limitations,
+  sideA = "A",
+  sideB = "B",
 }: {
   caseNumber: string;
   title: string | null;
+  summary?: string | null;
   sourceLabel: string;
   judgeName: string;
   persona: string;
@@ -22,6 +26,8 @@ export function VerdictCard({
   reason: string;
   order: string;
   limitations: string;
+  sideA?: string;
+  sideB?: string;
 }) {
   return (
     <article className="press bg-white p-5 sm:p-6">
@@ -30,14 +36,15 @@ export function VerdictCard({
           <p className="text-xs font-black">CASE / {caseNumber}</p>
           <p className="mt-1 text-sm font-black text-hero">{sourceLabel}</p>
           <h1 className="mt-2 text-3xl font-black">{title ?? "혼자 재판"}</h1>
+          {summary ? <p className="mt-2 leading-relaxed font-bold">{summary}</p> : null}
           <p className="mt-1 font-bold">{judgeName}</p>
         </div>
         <JudgeArt persona={persona} className="h-24 w-24" />
       </div>
       {verdictType === "FAULT_RATIO" && fault ? (
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <Ratio label="A 책임" value={fault.A} className="bg-party-a" />
-          <Ratio label="B 책임" value={fault.B} className="bg-party-b" />
+          <Ratio label={`${sideA} 책임`} value={fault.A} className="bg-party-a" />
+          <Ratio label={`${sideB} 책임`} value={fault.B} className="bg-party-b" />
         </div>
       ) : (
         <p className="press mt-6 bg-sun p-4 text-xl font-black">

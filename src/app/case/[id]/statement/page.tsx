@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { CaseHeading } from "@/components/case-heading";
 import { StatementForm } from "@/components/statement-form";
 import { asView, loadOwnedCase } from "@/server/case-page";
 
@@ -14,8 +15,14 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
   if (view.mySubmitted) redirect(`/case/${id}`);
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <p className="text-sm font-black">{view.caseNumber} · {view.role === "A" ? "A의 입장" : "B의 입장"}</p>
-      <h1 className="mb-4 text-4xl font-black">{view.title}</h1>
+      <CaseHeading
+        caseNumber={view.caseNumber}
+        title={view.title}
+        summary={view.summary}
+        judgeName={view.judge.name}
+        persona={view.judge.personaKey}
+        roleLabel={view.role === "A" ? "A의 입장" : "B의 입장"}
+      />
       <StatementForm caseId={view.id} solo={false} />
     </div>
   );

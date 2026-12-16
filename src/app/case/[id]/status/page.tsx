@@ -23,6 +23,8 @@ export default async function StatusPage({ params }: { params: Promise<{ id: str
         mine={view.mySubmitted}
         other={view.otherSubmitted}
         holdReason={view.holdReason}
+        followMine={view.followUp.mine}
+        followOther={view.followUp.other}
       />
       {view.mode === "DUAL" && view.role === "A" ? (
         <Link href={`/case/${view.id}/invite`} className="font-black">

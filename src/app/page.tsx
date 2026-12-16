@@ -52,9 +52,9 @@ export default function HomePage() {
         </div>
       </section>
       <aside className="press bg-white p-5">
-        <p className="text-sm font-black text-hero">판사 5종 · 기준은 같고 말투만 다릅니다</p>
+        <p className="text-sm font-black text-hero">판사 5종 · 보는 점이 조금씩 다릅니다</p>
         <h2 className="mt-2 text-2xl font-black">오늘 누구한테 물어볼까?</h2>
-        <p className="mt-3 leading-relaxed">원칙주의, 따뜻한 중재, 팩폭, 유머, 조선시대 사또. 책임 비율은 같은 기준으로 나옵니다.</p>
+        <p className="mt-3 leading-relaxed">원칙주의, 따뜻한 중재, 팩폭, 유머, 조선시대 사또. 말투도 다르고 비율도 갈립니다. 팩폭은 100대 0도 내립니다.</p>
         <Button asChild variant="white" className="mt-5">
           <Link href="/judges">판사 소개</Link>
         </Button>

@@ -38,7 +38,7 @@ describe("ai", () => {
     expect(parsed.fault && parsed.fault.A + parsed.fault.B).toBe(100);
     const styled = applyPersona(parsed, "principle");
     expect(styled.fault).toEqual(parsed.fault);
-    expect(styled.order.startsWith("약속은 약속입니다.")).toBe(true);
+    expect(styled.order).toBe(parsed.order);
   });
 
   it("정보가 부족하면 비율이 없다", () => {

@@ -7,6 +7,7 @@ export const LIMITS = {
   summary: 300,
   statement: 2000,
   answer: 500,
+  displayName: 12,
 } as const;
 
 export const PROMPT_VERSION = "v2.1-mock-1";

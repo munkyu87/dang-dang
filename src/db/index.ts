@@ -54,6 +54,10 @@ export function getDb() {
   sqlite.pragma("foreign_keys = ON");
   sqlite.pragma("busy_timeout = 5000");
   sqlite.exec(MIGRATION_SQL);
+  const statementColumns = sqlite.prepare("PRAGMA table_info(statements)").all() as { name: string }[];
+  if (!statementColumns.some((column) => column.name === "display_name")) {
+    sqlite.exec("ALTER TABLE statements ADD COLUMN display_name TEXT");
+  }
   const db = drizzle(sqlite, { schema });
   seed(db);
   state = { path: file, sqlite, db };

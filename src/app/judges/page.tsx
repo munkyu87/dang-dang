@@ -5,7 +5,7 @@ export default function JudgesPage() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8">
       <h1 className="text-4xl font-black">오늘의 판사</h1>
-      <p className="mt-2 text-lg font-bold">판단 기준은 동일하고, 말투만 달라요.</p>
+      <p className="mt-2 text-lg font-bold">성격마다 보는 점과 말투가 달라요. 같은 사건이어도 비율이 조금 다를 수 있어요.</p>
       <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {JUDGES.map((judge) => (
           <article key={judge.id} className="press flex gap-4 bg-white p-4">

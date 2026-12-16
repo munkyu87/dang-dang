@@ -14,6 +14,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
         <VerdictCard
           caseNumber={share.caseNumber}
           title={share.title}
+          summary={share.summary}
           sourceLabel={share.sourceLabel}
           judgeName={share.judgeName}
           persona={share.judgePersona}

@@ -1,0 +1,30 @@
+# 로컬에서 만든 이미지를 서버에서 실행만 한다.
+# 지금은 땅땅!이 80번을 쓴다. 추첨일기는 나중에 같은 IP의 다른 주소로 붙인다.
+services:
+  app:
+    image: dang-dang:latest
+    environment:
+      AUTH_SECRET: ${AUTH_SECRET:-dev-auth-secret-dangdang}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me}
+      DATABASE_PATH: /data/dangdang.sqlite
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      APP_URL: ${APP_URL:-http://54.180.17.179}
+      TRUST_PROXY: "1"
+    volumes:
+      - dangdang-data:/data
+    expose:
+      - "3000"
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - app
+
+volumes:
+  dangdang-data:

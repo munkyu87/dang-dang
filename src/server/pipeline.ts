@@ -201,6 +201,10 @@ async function runClaimedJob(db: AppDatabase, job: typeof judgmentJobs.$inferSel
       A: sideA ? { body: sideA.body, reportedOther: sideA.reportedOtherBody } : undefined,
       B: sideB ? { body: sideB.body } : undefined,
     },
+    names: {
+      A: sideA?.displayName || "올린 사람",
+      B: sideB?.displayName || "상대",
+    },
   };
 
   if (job.stage === "classify" && questionRows.length === 0) {
@@ -304,7 +308,7 @@ export async function processDueJobs(limit = 3) {
     } catch (error) {
       const attempts = job.attempts + 1;
       const code = error instanceof AppError ? error.code : "AI_FAILED";
-      console.error(`job ${job.id} ${code}`);
+      console.error(`job ${job.id} ${code} ${error instanceof Error ? error.message : ""}`);
       if (attempts >= 3) {
         db.update(judgmentJobs)
           .set({ status: "failed", leaseUntil: null, lastErrorCode: code, updatedAt: Date.now() })

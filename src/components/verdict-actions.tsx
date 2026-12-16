@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api-client";
+import { copyText } from "@/lib/copy-text";
+import { sideLabel } from "@/lib/utils";
 import type { CaseView } from "@/lib/types";
 
 export function VerdictActions({ view }: { view: CaseView }) {
@@ -62,7 +64,11 @@ export function VerdictActions({ view }: { view: CaseView }) {
     ctx.fillText(view.verdict.mode === "SOLO" ? "혼자 재판" : view.title, 72, 230);
     ctx.font = `900 64px ${family}`;
     if (view.verdict.fault) {
-      ctx.fillText(`A ${view.verdict.fault.A}%    B ${view.verdict.fault.B}%`, 72, 360);
+      ctx.fillText(
+        `${sideLabel("A", view.role, view.names)} ${view.verdict.fault.A}%    ${sideLabel("B", view.role, view.names)} ${view.verdict.fault.B}%`,
+        72,
+        360,
+      );
     } else {
       ctx.fillText(view.verdict.verdictType === "NO_FAULT" ? "쌍방 책임 없음" : "판단 보류", 72, 360);
     }
@@ -132,7 +138,7 @@ export function VerdictActions({ view }: { view: CaseView }) {
           <button
             type="button"
             className="ml-3 underline"
-            onClick={() => navigator.clipboard.writeText(window.location.origin + sharePath)}
+            onClick={() => void copyText(window.location.origin + sharePath)}
           >
             복사
           </button>

@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { FieldLabel, TextArea } from "@/components/ui/field";
+import { FieldLabel, TextArea, TextInput } from "@/components/ui/field";
 import { api } from "@/lib/api-client";
+import { LIMITS } from "@/lib/constants";
 
 export function StatementForm({
   caseId,
@@ -17,6 +18,7 @@ export function StatementForm({
 }) {
   const router = useRouter();
   const storageKey = `dd-draft-${caseId}`;
+  const [name, setName] = useState("");
   const [body, setBody] = useState(initialBody);
   const [reported, setReported] = useState("");
   const [error, setError] = useState("");
@@ -26,16 +28,17 @@ export function StatementForm({
     const saved = localStorage.getItem(storageKey);
     if (!saved) return;
     try {
-      const parsed = JSON.parse(saved) as { body?: string; reported?: string };
+      const parsed = JSON.parse(saved) as { body?: string; reported?: string; name?: string };
       if (parsed.body) setBody(parsed.body);
       if (parsed.reported) setReported(parsed.reported);
+      if (parsed.name) setName(parsed.name);
     } catch {
       localStorage.removeItem(storageKey);
     }
   }, [storageKey]);
 
   function saveDraft() {
-    localStorage.setItem(storageKey, JSON.stringify({ body, reported }));
+    localStorage.setItem(storageKey, JSON.stringify({ name, body, reported }));
   }
 
   async function submit() {
@@ -44,7 +47,7 @@ export function StatementForm({
     try {
       await api(`/api/cases/${caseId}/statements`, {
         method: "POST",
-        body: JSON.stringify({ body, reportedOther: solo ? reported : undefined }),
+        body: JSON.stringify({ body, reportedOther: solo ? reported : undefined, displayName: name.trim() }),
       });
       localStorage.removeItem(storageKey);
       router.push(`/case/${caseId}`);
@@ -57,7 +60,11 @@ export function StatementForm({
   return (
     <div className="grid gap-4">
       <section className="press bg-white p-5">
-        <FieldLabel>내 진술 · {body.length}/2000</FieldLabel>
+        <FieldLabel>내 이름 · 판결에 표시 · {name.trim().length}/{LIMITS.displayName}</FieldLabel>
+        <TextInput value={name} maxLength={LIMITS.displayName} onChange={(event) => setName(event.target.value)} placeholder="예: 민수" />
+        <div className="mt-4">
+          <FieldLabel>내 진술 · {body.length}/2000</FieldLabel>
+        </div>
         <TextArea value={body} maxLength={2000} onChange={(event) => setBody(event.target.value)} placeholder="그때 무슨 일이 있었는지 적어 주세요." />
         <p className="mt-2 text-sm font-bold">거친 표현도 그대로 둡니다. 제출하면 수정할 수 없고, 상대에게 원문은 보이지 않습니다.</p>
       </section>
@@ -72,7 +79,7 @@ export function StatementForm({
         <Button type="button" variant="white" onClick={saveDraft}>
           임시저장
         </Button>
-        <Button type="button" disabled={pending || body.trim().length === 0} onClick={submit}>
+        <Button type="button" disabled={pending || body.trim().length === 0 || name.trim().length === 0} onClick={submit}>
           {pending ? "제출 중…" : "제출"}
         </Button>
       </div>

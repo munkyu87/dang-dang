@@ -196,11 +196,12 @@ export function loadCaseForSession(session: Session): CasePage {
     .all();
   const mine = stmtRows.find((item) => item.party === session.role) ?? null;
   const other = stmtRows.find((item) => item.party !== session.role) ?? null;
-  const question = db
+  const questionRows = db
     .select()
     .from(questions)
-    .where(and(eq(questions.caseId, row.id), eq(questions.party, session.role), eq(questions.trialNo, row.trialNo)))
-    .get();
+    .where(and(eq(questions.caseId, row.id), eq(questions.trialNo, row.trialNo)))
+    .all();
+  const question = questionRows.find((item) => item.party === session.role);
   const verdict = db.select().from(verdicts).where(and(eq(verdicts.caseId, row.id), eq(verdicts.trialNo, row.trialNo))).get();
   const consentRows = db.select().from(consents).where(and(eq(consents.caseId, row.id), eq(consents.scope, "share"))).all();
   const mineConsent = consentRows.find((item) => item.party === session.role);
@@ -226,6 +227,17 @@ export function loadCaseForSession(session: Session): CasePage {
     mine: mine ? { body: mine.body, reportedOther: mine.reportedOtherBody } : null,
     mySubmitted: Boolean(mine),
     otherSubmitted: row.mode === "DUAL" ? Boolean(other) : null,
+    names: {
+      A: (session.role === "A" ? mine : other)?.displayName ?? null,
+      B: (session.role === "B" ? mine : other)?.displayName ?? null,
+    },
+    followUp: {
+      mine: followState(questionRows.find((item) => item.party === session.role)),
+      other:
+        row.mode === "DUAL"
+          ? followState(questionRows.find((item) => item.party !== session.role))
+          : null,
+    },
     question: question && !question.answer ? { text: question.question, expiresAt: question.expiresAt } : null,
     verdict: publicVerdict(verdict?.resultJson, row.status, {
       judgeName: judge.name,
@@ -244,13 +256,18 @@ export function loadCaseForSession(session: Session): CasePage {
   return { kind: "ok", view };
 }
 
+function followState(row?: { answer: string | null }) {
+  if (!row) return "none" as const;
+  return row.answer ? ("done" as const) : ("waiting" as const);
+}
+
 function requireOpen(session: Session) {
   const page = loadCaseForSession(session);
   if (page.kind !== "ok") throw new AppError(page.kind === "closed" ? 410 : 404, page.kind === "closed" ? "EXPIRED" : "NOT_FOUND", page.kind === "closed" ? "보관 기간이 끝났습니다." : "사건을 찾을 수 없습니다.");
   return page.view;
 }
 
-export function submitStatement(session: Session, input: { body: string; reportedOther?: string }) {
+export function submitStatement(session: Session, input: { body: string; reportedOther?: string; displayName?: string }) {
   const db = getDb();
   const view = requireOpen(session);
   if (!["WAITING", "READY"].includes(view.status)) {
@@ -270,6 +287,10 @@ export function submitStatement(session: Session, input: { body: string; reporte
     throw new AppError(400, "VALIDATION", "함께 재판에서는 상대 진술을 대신 적을 수 없습니다.");
   }
   if (view.mySubmitted) throw new AppError(409, "CONFLICT", "진술은 한 번만 제출할 수 있습니다.");
+  const displayName = input.displayName?.trim() || null;
+  if (displayName && displayName.length > LIMITS.displayName) {
+    throw new AppError(400, "VALIDATION", "이름은 12자까지입니다.");
+  }
   const now = Date.now();
   db.insert(statements)
     .values({
@@ -279,6 +300,7 @@ export function submitStatement(session: Session, input: { body: string; reporte
       trialNo: view.trialNo,
       body,
       reportedOtherBody: reported,
+      displayName,
       submittedAt: now,
     })
     .run();
@@ -441,6 +463,7 @@ export function getShareByToken(raw: string): ShareView {
     mode: row.mode as Mode,
     category: row.category,
     title: row.mode === "SOLO" ? null : row.title,
+    summary: row.summary,
     sourceLabel: row.mode === "SOLO" ? "단독 진술 · 상대 미확인" : "양측 직접 진술",
     judgeName: parsed.judgeName,
     judgePersona: parsed.judgePersona,

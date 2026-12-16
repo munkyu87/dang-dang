@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { AppError } from "@/lib/errors";
-import { isProduction } from "@/lib/config";
 import { readAdmin, readSession, signAdmin, signSession, type SessionPayload } from "@/server/session-token";
 
 export const SESSION_COOKIE = "dd_session";
@@ -11,7 +10,7 @@ export function cookieBase(maxAge: number) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: isProduction(),
+    secure: (process.env.APP_URL || "").startsWith("https://"),
     path: "/",
     maxAge,
   };
