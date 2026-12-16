@@ -1,0 +1,248 @@
+{
+  "syncedAt": "2026-11-30T06:30:54.489Z",
+  "source": "jira-snapshot",
+  "baseUrl": "https://jinsit.atlassian.net",
+  "issues": [
+    {
+      "key": "SOL-575",
+      "summary": "[스페셜라이즈드 닥터바이크] 카드단말기 연결 끊김",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-30T13:02:57.492+0900",
+      "created": "2026-11-30T13:02:51.829+0900"
+    },
+    {
+      "key": "SOL-574",
+      "summary": "[양천구청] AI마을살림e 예산교부 엑셀 업로드 오류(신규 경로당명 validation)",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [
+        "양천구청"
+      ],
+      "updated": "2026-11-30T10:45:06.748+0900",
+      "created": "2026-11-30T10:45:02.135+0900"
+    },
+    {
+      "key": "SOL-573",
+      "summary": "[성한아이엔티] 로젠풀필먼트 물류창고 전산담당 PC VPN·CKPOS 영업관리 설치",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-30T10:07:10.266+0900",
+      "created": "2026-11-30T10:06:59.315+0900"
+    },
+    {
+      "key": "SOL-572",
+      "summary": "[스페셜라이즈드 워크아웃] Specialized POS 사용 정상화 (기업용 개발자 미신뢰)",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "김재이",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-28T13:04:13.415+0900",
+      "created": "2026-11-28T13:00:52.256+0900"
+    },
+    {
+      "key": "SOL-571",
+      "summary": "[건설근로자 전자카드 단말기] 퇴직공제 업무대행 상생협력 시범사업 분석보고",
+      "status": "진행",
+      "statusCategory": "진행 중",
+      "assignee": "이강우",
+      "issueType": "계약·청구",
+      "labels": [],
+      "updated": "2026-11-27T18:14:14.856+0900",
+      "created": "2026-11-27T13:57:52.474+0900"
+    },
+    {
+      "key": "SOL-570",
+      "summary": "[건설근로자 전자카드 단말기] 렌탈 관리 요구사항 대응방안",
+      "status": "진행",
+      "statusCategory": "진행 중",
+      "assignee": "최문규",
+      "issueType": "작업",
+      "labels": [],
+      "updated": "2026-11-27T17:37:28.800+0900",
+      "created": "2026-11-27T13:07:12.245+0900"
+    },
+    {
+      "key": "SOL-566",
+      "summary": "[아식스] 카메라 라이선스 갱신",
+      "status": "로그",
+      "statusCategory": "해야 할 일",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-27T11:36:44.075+0900",
+      "created": "2026-11-27T09:56:03.762+0900"
+    },
+    {
+      "key": "SOL-569",
+      "summary": "[이샘병원] NICE VAN 이중인증 이메일 주소 변경",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-27T11:28:33.283+0900",
+      "created": "2026-11-27T11:28:29.335+0900"
+    },
+    {
+      "key": "SOL-568",
+      "summary": "[강서구] 화상교실 스튜디오·강사료 지출결의서 등록",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "박용화",
+      "issueType": "작업",
+      "labels": [],
+      "updated": "2026-11-27T10:10:49.462+0900",
+      "created": "2026-11-27T10:10:44.722+0900"
+    },
+    {
+      "key": "SOL-567",
+      "summary": "[헬리녹스] 서피스 세팅 및 포터블 모니터 연동 테스트",
+      "status": "진행",
+      "statusCategory": "진행 중",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-27T10:03:35.218+0900",
+      "created": "2026-11-27T09:58:28.611+0900"
+    },
+    {
+      "key": "SOL-546",
+      "summary": "[어라우즈 로스터리] 애플페이·네이버페이 가능 단말기 안내 요청",
+      "status": "진행",
+      "statusCategory": "진행 중",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-27T09:50:54.746+0900",
+      "created": "2026-11-23T17:45:17.122+0900"
+    },
+    {
+      "key": "SOL-557",
+      "summary": "[스페이스작] 무선단말기(KCP-P4100Q) AS 후 작동 불량 및 재계약 문의",
+      "status": "진행",
+      "statusCategory": "진행 중",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-27T09:48:56.955+0900",
+      "created": "2026-11-25T17:36:24.725+0900"
+    },
+    {
+      "key": "SOL-555",
+      "summary": "[섭 바이크] 진승 결제 전환 문의",
+      "status": "진행",
+      "statusCategory": "진행 중",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-27T09:46:08.908+0900",
+      "created": "2026-11-25T17:32:45.200+0900"
+    },
+    {
+      "key": "SOL-554",
+      "summary": "[카페너른] 진동벨 미배출 재발생",
+      "status": "진행",
+      "statusCategory": "진행 중",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [],
+      "updated": "2026-11-27T09:45:20.201+0900",
+      "created": "2026-11-25T17:32:43.663+0900"
+    },
+    {
+      "key": "SOL-528",
+      "summary": "[사내] VAN 업무 인수인계 (추가분)",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "최문규",
+      "issueType": "작업",
+      "labels": [],
+      "updated": "2026-11-27T09:43:00.794+0900",
+      "created": "2026-11-19T14:11:00.676+0900"
+    },
+    {
+      "key": "SOL-561",
+      "summary": "[공덕동 한마음경로당] 영수증 등록 방식(건별/월별) 문의",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [
+        "마포구청"
+      ],
+      "updated": "2026-11-26T13:15:59.346+0900",
+      "created": "2026-11-26T13:15:54.559+0900"
+    },
+    {
+      "key": "SOL-560",
+      "summary": "[공덕동 한마음경로당] 영수증 지출증빙 완료 후 제출 항목 미표시 문의",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [
+        "마포구청"
+      ],
+      "updated": "2026-11-26T13:11:27.665+0900",
+      "created": "2026-11-26T13:11:23.336+0900"
+    },
+    {
+      "key": "SOL-559",
+      "summary": "[마포구 풍림경로당] AI마을살림e 사용법 문의",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "박용화",
+      "issueType": "장애·유지보수",
+      "labels": [
+        "마포구청"
+      ],
+      "updated": "2026-11-26T13:10:41.346+0900",
+      "created": "2026-11-26T13:10:36.341+0900"
+    },
+    {
+      "key": "SOL-548",
+      "summary": "[강서구청 스마트경로당] 경로당 원격 접속 후 노래교실 참여 - 2026-11-24",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "박용화",
+      "issueType": "작업",
+      "labels": [
+        "루틴"
+      ],
+      "updated": "2026-11-24T18:22:57.484+0900",
+      "created": "2026-11-24T18:22:52.622+0900"
+    },
+    {
+      "key": "SOL-274",
+      "summary": "[건설근로자 전자카드 단말기] 영업장비 렌탈 웹·모바일 발주 고도화",
+      "status": "완료",
+      "statusCategory": "완료",
+      "assignee": "이강우",
+      "issueType": "작업",
+      "labels": [],
+      "updated": "2026-11-27T11:50:57.979+0900",
+      "created": "2026-10-21T11:18:15.089+0900"
+    },
+    {
+      "key": "SOL-203",
+      "summary": "POS 앱 재세팅",
+      "status": "로그",
+      "statusCategory": "해야 할 일",
+      "assignee": null,
+      "issueType": "하위 작업",
+      "labels": [],
+      "updated": "2026-10-28T16:07:28.352+0900",
+      "created": "2026-10-15T16:57:29.913+0900"
+    }
+  ]
+}
